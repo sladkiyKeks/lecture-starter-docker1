@@ -13,11 +13,14 @@
   "devDependencies": {
     "@types/node": "20.14.10",
     "ts-node-dev": "2.0.0",
-    "typescript": "5.5.3"
+    "typescript": "5.5.3",
+    "ts-node": "10.9.2"
   },
   "scripts": {
     "start": "ts-node-dev --respawn --inspect -- src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "serve": "node build/index.js"
+    "serve": "node build/index.js",
+    "lint": "tsc --noEmit",
+    "test": "node -r ts-node/register --test test/config.test.cjs"
   }
 }

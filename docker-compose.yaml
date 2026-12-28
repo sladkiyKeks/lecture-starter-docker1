@@ -1,11 +1,42 @@
-version: "3.9"
-
+name: net-lr4
 services:
-  api:
-    # Add configuration here
-
-  web:
-    # Add configuration here
-
   database:
-    # Add configuration here
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: backend
+      dockerfile: deployment/Dockerfile
+    env_file: .env
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_DATABASE: ${POSTGRES_DB}
+    expose: ["4001"]
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    build:
+      context: frontend
+      dockerfile: deployment/Dockerfile
+      args:
+        VITE_BACKEND_URL: /api
+    expose: ["80"]
+    depends_on: [api]
+  proxy:
+    image: nginx:alpine
+    ports: ["127.0.0.1:80:80", "127.0.0.1:443:443"]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on: [web, api]
+volumes:
+  postgres-data:
