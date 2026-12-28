@@ -63,7 +63,7 @@ jobs:
             -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
             -v "$PWD/nginx/certs:/etc/nginx/certs:ro" \
             --entrypoint nginx nginx:alpine -t 2>&1 | tee nginx.log
-          cat nginx.log >> "$GITHUB_STEP_SUMMARY"
+          grep '^nginx:' nginx.log >> "$GITHUB_STEP_SUMMARY"
           echo '~~~' >> "$GITHUB_STEP_SUMMARY"
 
   build:
